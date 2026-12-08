@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overseer — Read-Only Session Monitor</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    background: #f5f5f7;
+    margin: 0; padding: 24px;
+    color: #1d1d1f;
+  }
+  .panel {
+    width: 390px;
+    background: #ffffff;
+    border: 1px solid #d2d2d7;
+    border-radius: 14px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #e5e5ea;
+  }
+  .icon {
+    width: 28px; height: 28px;
+    background: #000;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 900; font-size: 14px;
+  }
+  .title-group { flex: 1; }
+  .title { font-weight: 700; font-size: 17px; margin: 0; }
+  .subtitle { font-size: 11px; color: #8e8e93; margin: 0; }
+  .status-row { display: flex; align-items: center; gap: 6px; margin-left: 8px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px;
+    border-radius: 10px; background: #fee2e2; color: #b91c1c;
+  }
+  .btn {
+    background: #f2f2f7; border: none; border-radius: 8px;
+    padding: 6px 10px; font-size: 13px; cursor: pointer;
+    color: #1d1d1f;
+  }
+  .btn:hover { background: #e5e5ea; }
+  .btn:active { background: #d1d1d6; }
+  .btn-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+  .content { padding: 0; overflow: hidden; }
+  .section { padding: 10px 14px; border-bottom: 1px solid #f2f2f7; }
+  .section:last-child { border-bottom: none; }
+  .section-header {
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 8px;
+  }
+  .chevron { font-size: 12px; color: #8e8e93; }
+  .icon-symbol { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; color: #6e6e73; }
+  .section-title { font-weight: 700; font-size: 14px; color: #1d1d1f; }
+  .section-count { font-size: 12px; color: #8e8e93; margin-left: auto; }
+  .card {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  .card-header {
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 6px;
+  }
+  .card-icon { color: #dc2626; font-size: 14px; }
+  .card-title { font-weight: 600; font-size: 13px; }
+  .card-badge {
+    font-size: 10px; font-weight: 600; padding: 1px 6px;
+    border-radius: 8px; background: #fca5a5; color: #991b1b;
+    margin-left: auto;
+  }
+  .card-badge.demo { background: #e5e5ea; color: #6e6e73; }
+  .card-desc { font-size: 12px; color: #374151; line-height: 1.4; margin-bottom: 6px; line-limit: 2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card-warn { font-size: 10px; color: #b45309; margin-bottom: 8px; }
+  .resources { font-size: 11px; font-family: monospace; color: #6b7280; background: #f3f4f6; padding: 6px; border-radius: 4px; margin-bottom: 8px; }
+  .resources::before { content: "• "; }
+  .btn-group { display: flex; gap: 6px; }
+  .btn-primary { background: #dc2626; color: #fff; }
+  .btn-primary:hover { background: #b91c1c; }
+  .btn-accent { background: #3b82f6; color: #fff; }
+  .btn-accent:hover { background: #2563eb; }
+  .btn-outline { background: transparent; color: #dc2626; border: 1px solid #dc2626; }
+  .btn-outline:hover { background: #fef2f2; }
+  .session-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 0;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+  .session-row:hover { background: #f2f2f7; }
+  .glyph { font-size: 13px; width: 16px; text-align: center; }
+  .glyph.waiting { color: #d97706; }
+  .glyph.busy { color: #3b82f6; }
+  .glyph.idle { color: #8e8e93; }
+  .session-info { flex: 1; min-width: 0; }
+  .session-title { font-weight: 600; font-size: 13px; color: #1d1d1f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .session-summary { font-size: 11px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .session-age { font-size: 11px; color: #8e8e93; margin-left: auto; }
+  .focus-btn {
+    font-size: 11px; padding: 4px 8px; background: #e5e5ea; border: none;
+    border-radius: 6px; cursor: pointer;
+  }
+  .focus-btn:hover { background: #d1d1d6; }
+  .info-btn { font-size: 13px; background: none; border: none; cursor: pointer; color: #6e6e73; padding: 4px; }
+  .sub-toggle {
+    font-size: 11px; color: #3b82f6; background: none; border: none; cursor: pointer; padding: 2px 6px;
+  }
+  .sub-toggle:hover { text-decoration: underline; }
+  .sub-list { margin: 4px 0 0 24px; padding: 4px 0; }
+  .sub-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: #6b7280; padding: 3px 0;
+  }
+  .footer {
+    padding: 10px 14px;
+    border-top: 1px solid #e5e5ea;
+    font-size: 11px; color: #8e8e93;
+    background: #fafafa;
+  }
+  .footer b { color: #1d1d1f; }
+  .harness-header {
+    display: flex; align-items: center; gap: 6px;
+    cursor: pointer;
+    padding: 8px 0;
+  }
+  .harness-title { font-weight: 700; font-size: 14px; color: #1d1d1f; }
+  .harness-count { font-size: 12px; color: #8e8e93; }
+  .show-all {
+    font-size: 11px; color: #3b82f6; background: none; border: none; cursor: pointer; margin-left: auto;
+  }
+  .show-all:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <div class="header">
+    <div class="icon">🔭</div>
+    <div class="title-group">
+      <p class="title">Overseer</p>
+      <p class="subtitle">busy 2 · wait 1 · idle 3 · decisions 1</p>
+    </div>
+    <div class="status-row">
+      <span class="badge">1 decision</span>
+    </div>
+    <button class="btn btn-icon" title="Refresh">↻</button>
+    <button class="btn btn-icon" title="Settings">⚙</button>
+  </div>
+
+  <div class="content">
+    <div class="section">
+      <div class="section-header harness-header">
+        <span class="chevron">▼</span>
+        <span class="icon-symbol">🔵</span>
+        <span class="harness-title">OpenCode</span>
+        <span class="harness-count">(2)</span>
+        <button class="show-all">Show all 2</button>
+      </div>
+      <div class="session-row">
+        <span class="glyph busy">*</span>
+        <div class="session-info">
+          <div class="session-title">Overseer</div>
+          <div class="session-summary">Please do everything you possibly can before I move to Linux, please</div>
+        </div>
+        <span class="session-age">0s</span>
+        <button class="focus-btn">Focus</button>
+        <button class="info-btn">ⓘ</button>
+      </div>
+      <div class="session-row">
+        <span class="glyph idle">·</span>
+        <div class="session-info">
+          <div class="session-title">Puck!</div>
+          <div class="session-summary">It's a limitation of the provider I am using</div>
+        </div>
+        <span class="session-age">4m</span>
+        <button class="focus-btn">Focus</button>
+        <button class="info-btn">ⓘ</button>
+        <button class="sub-toggle">▸ 2 subs</button>
+      </div>
+      <div class="sub-list">
+        <div class="sub-item"><span class="glyph waiting">!</span><span>api-cleanup</span><span style="margin-left:auto;color:#8e8e93">1m</span></div>
+        <div class="sub-item"><span class="glyph busy">*</span><span>deploy-check</span><span style="margin-left:auto;color:#8e8e93">30s</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <span class="chevron">▶</span>
+        <span class="icon-symbol">🟣</span>
+        <span class="section-title">Hermes</span>
+        <span class="section-count">(1)</span>
+      </div>
+      <div class="session-row">
+        <span class="glyph waiting">!</span>
+        <div class="session-info">
+          <div class="session-title">default profile</div>
+          <div class="session-summary">All tasks complete. Here's the final state.</div>
+        </div>
+        <span class="session-age">2m</span>
+        <button class="focus-btn">Focus</button>
+        <button class="info-btn">ⓘ</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <span class="icon-symbol">🔔</span>
+        <span class="section-title">Needs your decision</span>
+        <span class="section-count">(1)</span>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">⚠</span>
+          <span class="card-title">shell: rm -rf ./DerivedData</span>
+          <span class="card-badge demo">Demo</span>
+        </div>
+        <div class="card-desc">DEMO — delete a local build cache. Nothing is deleted.</div>
+        <div class="card-warn">Untrusted agent content — verify before acting.</div>
+        <div class="resources">~/Projects/overseer-menubar/DerivedData</div>
+        <div class="btn-group">
+          <button class="btn btn-primary">Allow once</button>
+          <button class="btn btn-accent">Always allow…</button>
+          <button class="btn btn-outline">Reject</button>
+        </div>
+        <div style="font-size:10px;color:#8e8e93;margin-top:6px">id demo-shell-2 · session demo-session-2 · age 14s</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Read-only monitor. Replies are explicit and audited.
+  </div>
+</div>
+
+<p style="margin-top:24px;font-size:12px;color:#8e8e93">
+  Static mockup of the Overseer macOS menu bar panel. Replace with live screenshots from <code>OverseerBar.app</code>.
+</p>
+
+</body>
+</html>

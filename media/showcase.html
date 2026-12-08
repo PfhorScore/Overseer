@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Overseer Demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #1a1a1a; color: #e0e0e0; padding: 20px; }
+    .panel { background: #252526; border-radius: 8px; padding: 15px; margin: 10px 0; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .badge { background: #ff4444; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+    .session { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #333; }
+    .state { width: 20px; height: 16px; border-radius: 4px; margin-right: 8px; }
+    .focus { background: #4CAF50; }
+    .copy { background: #2196F3; }
+    .footer { margin-top: 20px; font-size: 12px; color: #888; }
+  </style>
+</head>
+<body>
+  <h1>Overseer</h1>
+  <div class="header">
+    <div>Overseer</div>
+    <div class="badge">3</div>
+  </div>
+  
+  <div class="panel">
+    <div class="session">
+      <div class="state" style="background: #ff4444;"></div>
+      <span>Session: Project Phoenix</span>
+      <span>Focus</span>
+      <span class="copy">COPY</span>
+    </div>
+    
+    <div class="session">
+      <div class="state" style="background: #4CAF50;"></div>
+      <span>Session: Data Sync</span>
+      <span>Focus</span>
+      <span class="copy">COPY</span>
+    </div>
+    
+    <div class="session">
+      <div class="state" style="background: #2196F3;"></div>
+      <span>Session: Backup</span>
+      <span>Focus</span>
+      <span class="copy">COPY</span>
+    </div>
+  </div>
+  
+  <div class="footer">
+    <p>Demo mode: All decisions are isolated. No real data is processed.</p>
+  </div>
+</body>
+</html>

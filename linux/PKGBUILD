@@ -1,0 +1,29 @@
+# Maintainer: Casey Corrigan <casey@example.com>
+# Local/source PKGBUILD for Overseer Linux MVP.
+# This packages the tray + Python core from a local checkout.
+
+pkgname=overseer-menubar
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Read-only local agent session monitor tray with explicit approvals"
+arch=('any')
+url="https://example.invalid/overseer-menubar"
+license=('MIT')
+depends=('python' 'python-psutil' 'python-gobject' 'libappindicator-gtk3' 'libnotify' 'xdg-utils')
+optdepends=('python-websocket-client: Hermes live approval prompts')
+source=()
+sha256sums=()
+
+package() {
+  cd "$startdir/../.."
+  install -d "$pkgdir/usr/share/overseer-menubar" "$pkgdir/usr/bin" "$pkgdir/usr/share/applications"
+  cp -a overseer_core linux README.md "$pkgdir/usr/share/overseer-menubar/"
+  cat > "$pkgdir/usr/bin/overseer-tray" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+export PYTHONPATH="/usr/share/overseer-menubar${PYTHONPATH:+:$PYTHONPATH}"
+exec /usr/bin/env python3 /usr/share/overseer-menubar/linux/overseer_tray.py "$@"
+SH
+  chmod +x "$pkgdir/usr/bin/overseer-tray"
+  sed 's|Exec=.*|Exec=/usr/bin/overseer-tray|' linux/overseer-tray.desktop > "$pkgdir/usr/share/applications/overseer-tray.desktop"
+}

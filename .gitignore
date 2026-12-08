@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+*.app/
+.DS_Store
+.pytest_cache/
+.coverage
+*.log
+*.dmg
+
+# Rust build artifacts
+linux-cosmic/target/
+
+# Local personal build notes; keep out of shared repo unless explicitly wanted.
+/overseer-cross-platform-report.md

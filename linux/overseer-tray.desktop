@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Overseer
+Comment=Read-only agent monitor with explicit approvals
+Exec=/usr/bin/env python3 /path/to/overseer-menubar/linux/overseer_tray.py
+Icon=utilities-system-monitor
+Terminal=false
+Categories=Utility;Development;

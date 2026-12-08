@@ -1,0 +1,20 @@
+[package]
+name = "overseer-cosmic"
+version = "0.1.0"
+edition = "2021"
+description = "Overseer native COSMIC window app for CachyOS/Linux"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["process", "rt-multi-thread", "macros", "time", "io-util"] }
+dirs = "5"
+
+[dependencies.libcosmic]
+# Pin to the COSMIC/libcosmic version installed on your CachyOS desktop.
+# If `cargo build` complains about the API, check your installed libcosmic
+# version (pacman -Q libcosmic) and adjust this git rev or features accordingly.
+git = "https://github.com/pop-os/libcosmic"
+default-features = false
+features = ["tokio", "winit", "wgpu"]
