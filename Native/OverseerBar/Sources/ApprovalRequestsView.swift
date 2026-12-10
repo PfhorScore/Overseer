@@ -24,7 +24,7 @@ struct ApprovalRequestsView: View {
                 Text("Pending decisions").font(.headline)
                 Text("\(approvals.count)").font(.body).foregroundStyle(.secondary)
                 Spacer()
-                DeckNavigator(items: approvals, index: $index)
+                DeckNavigator(items: approvals, index: $index, color: .ocPermission)
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
             Divider()

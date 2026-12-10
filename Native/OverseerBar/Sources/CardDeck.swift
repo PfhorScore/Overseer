@@ -5,6 +5,7 @@ import SwiftUI
 struct DeckNavigator<Item: Identifiable>: View {
     let items: [Item]
     @Binding var index: Int
+    let color: Color
 
     var body: some View {
         HStack(spacing: 3) {
@@ -32,7 +33,7 @@ struct DeckNavigator<Item: Identifiable>: View {
                         Button { index = i } label: {
                             Circle()
                                 .fill(i == safeIndex
-                                      ? .ocOpenCode
+                                      ? color
                                       : Color.secondary.opacity(0.28))
                                 .frame(width: 4, height: 4)
                         }
@@ -66,15 +67,18 @@ struct CardDeck<Item: Identifiable, Content: View>: View {
     let emptyText: String
     @Binding var index: Int
     let showsNavigator: Bool
+    let navigatorColor: Color?
     let content: (Item) -> Content
 
     init(items: [Item], index: Binding<Int>, emptyText: String = "Nothing here",
          showsNavigator: Bool = true,
+         navigatorColor: Color? = nil,
          @ViewBuilder content: @escaping (Item) -> Content) {
         self.items = items
         self.emptyText = emptyText
         self._index = index
         self.showsNavigator = showsNavigator
+        self.navigatorColor = navigatorColor
         self.content = content
     }
 
@@ -90,7 +94,7 @@ struct CardDeck<Item: Identifiable, Content: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 if showsNavigator {
-                    DeckNavigator(items: items, index: $index)
+                    DeckNavigator(items: items, index: $index, color: navigatorColor ?? .ocOpenCode)
                 }
             }
         }

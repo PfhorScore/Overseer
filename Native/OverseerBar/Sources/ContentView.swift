@@ -262,7 +262,7 @@ struct PanelView: View {
                                   color: .ocPermission, count: approvals.count,
                                   navigator: isCollapsed("approvals") ? nil :
                                     AnyView(DeckNavigator(items: approvals,
-                                                          index: $approvalIndex)))
+                                                          index: $approvalIndex, color: .ocPermission)))
                     if !isCollapsed("approvals") {
                         CardDeck(items: approvals, index: $approvalIndex,
                                  emptyText: "No pending requests",
@@ -288,7 +288,7 @@ struct PanelView: View {
                                   color: .ocWork, count: inFlight.count,
                                   navigator: isCollapsed("work") ? nil :
                                     AnyView(DeckNavigator(items: inFlight,
-                                                          index: $workIndex)))
+                                                          index: $workIndex, color: .ocWork)))
                     if !isCollapsed("work") {
                         CardDeck(items: inFlight, index: $workIndex,
                                  emptyText: "Nothing dangerous running",
@@ -332,8 +332,8 @@ struct PanelView: View {
                     HStack(spacing: 6) {
                         Image(systemName: collapsed ? "chevron.right" : "chevron.down")
                             .font(.body).foregroundStyle(.secondary)
-                        Image(systemName: group.name == "Hermes" ? "h.circle.fill" : "o.circle.fill")
-                            .foregroundStyle(group.name == "Hermes" ? Color.ocHermes : Color.ocOpenCode)
+                        Image(systemName: group.name == "Hermes" ? "h.circle.fill" : (group.name == "OpenCode" ? "o.circle.fill" : "c.circle.fill"))
+                            .foregroundStyle(group.name == "Hermes" ? Color.ocHermes : (group.name == "OpenCode" ? Color.ocOpenCode : Color.ocClaude))
                         // Headline weight gives hierarchy without shouting.
                         Text(group.name).font(.headline)
                         Text("\(group.count)").font(.subheadline).foregroundStyle(.secondary)

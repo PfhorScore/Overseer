@@ -22,7 +22,8 @@ struct MenuBarLabel: View {
         // Count badge is the fallback signal when notifications are off or missed.
         // Tint alone is not enough when the menu bar is crowded.
         HStack(spacing: 3) {
-            Image(systemName: "binoculars")
+            Image("MenuBarIcon")
+                .renderingMode(.template)
                 .foregroundStyle(tint)
             if badge > 0 {
                 Text("\(badge)")

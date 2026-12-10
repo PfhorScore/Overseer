@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>OverseerBar</title>
+    <organization>com.pfhor</organization>
+    <domains enable_anywhere="true" enable_currentUserHome="true" enable_localSystem="true"/>
+    <options customize="never" require-scripts="false" rootVolumeOnly="true"/>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <license file="license.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <pkg-ref id="com.pfhor.overseerbar"/>
+    <choices-outline>
+        <line choice="default">
+            <line choice="com.pfhor.overseerbar"/>
+        </line>
+    </choices-outline>
+    <choice id="default"/>
+    <choice id="com.pfhor.overseerbar" visible="false">
+        <pkg-ref id="com.pfhor.overseerbar"/>
+    </choice>
+    <pkg-ref id="com.pfhor.overseerbar" version="1.0.0" onConclusion="none">OverseerBar-1.0.0.pkg</pkg-ref>
+</installer-gui-script>

@@ -8,6 +8,9 @@ mkdir -p "$APP/Contents/MacOS"
 mkdir -p "$APP/Contents/Resources"
 cp "$ROOT/Info.plist" "$APP/Contents/Info.plist"
 
+# Compile asset catalog
+/usr/bin/xcrun actool --output-format human-readable-text     --platform macosx     --minimum-deployment-target 13.0     --compile "$APP/Contents/Resources"     "$ROOT/Sources/Assets.xcassets"
+
 # Bundle the Python core so the app is self-contained
 cp -R "$ROOT/../../overseer_core" "$APP/Contents/Resources/"
 

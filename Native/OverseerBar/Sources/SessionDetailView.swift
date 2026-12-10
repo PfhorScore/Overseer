@@ -1,5 +1,15 @@
 import SwiftUI
 
+/// Color for a harness (Hermes, OpenCode, Claude Code).
+private func harnessColor(_ harness: String?) -> Color {
+    switch harness {
+    case "Hermes": return .ocHermes
+    case "OpenCode": return .ocOpenCode
+    case "Claude Code": return .ocClaude
+    default: return .secondary
+    }
+}
+
 /// Pages in the session-detail deck. Raw values are stable identifiers; the
 /// available set is computed per session so empty sections never appear.
 enum DetailSection: String, Identifiable, CaseIterable {
@@ -28,7 +38,7 @@ struct SessionDetailView: View {
                 }
                 .buttonStyle(.plain)
                 Spacer(minLength: 4)
-                DeckNavigator(items: sections, index: $sectionIndex)
+                DeckNavigator(items: sections, index: $sectionIndex, color: harnessColor(row.harness))
                 Button { store.focus(row) } label: {
                     Label("Focus", systemImage: "arrow.up.right.square")
                 }
@@ -210,7 +220,7 @@ struct SessionDetailView: View {
                 Spacer(minLength: 0)
             }
             if points.count > 1 {
-                HistoryChart(points: points)
+                HistoryChart(points: points, color: harnessColor(row.harness))
                     .frame(height: 64)
             }
         }
@@ -341,6 +351,7 @@ struct DetailCard<Content: View>: View {
 /// keeps the 18px ring; this is where the trend is actually readable.
 struct HistoryChart: View {
     let points: [Double]
+    let color: Color
 
     var body: some View {
         Canvas { context, size in
@@ -370,8 +381,8 @@ struct HistoryChart: View {
             }
             area.addLine(to: CGPoint(x: size.width, y: size.height))
             area.closeSubpath()
-            context.fill(area, with: .color(.ocOpenCode.opacity(0.10)))
-            context.stroke(line, with: .color(.ocOpenCode), lineWidth: 1.5)
+            context.fill(area, with: .color(color.opacity(0.10)))
+            context.stroke(line, with: .color(color), lineWidth: 1.5)
         }
     }
 }
